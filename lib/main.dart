@@ -3,6 +3,11 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+typedef JsonMap = Map<String, dynamic>;
+typedef JsonDocRef = DocumentReference<JsonMap>;
+typedef JsonDocSnap = DocumentSnapshot<JsonMap>;
+typedef JsonQuerySnap = QuerySnapshot<JsonMap>;
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
@@ -297,9 +302,9 @@ class _MainDashboardState extends State<MainDashboard> {
   @override
   Widget build(BuildContext context) {
     final uid = FirebaseAuth.instance.currentUser!.uid;
-    final userDoc = FirebaseFirestore.instance.collection('users').doc(uid);
+    final JsonDocRef userDoc = FirebaseFirestore.instance.collection('users').doc(uid);
 
-    return StreamBuilder<DocumentSnapshot>>(
+    return StreamBuilder<JsonDocSnap>(
       stream: userDoc.snapshots(),
       builder: (context, snapshot) {
         final data = snapshot.data?.data() ?? {};
@@ -307,8 +312,8 @@ class _MainDashboardState extends State<MainDashboard> {
         final points = (data['points'] ?? 0) as int;
         final streak = (data['streak'] ?? 1) as int;
         final isPublic = (data['isPublicOnLeaderboard'] ?? true) as bool;
-        final habits = List>.from(data['microHabits'] ?? []);
-        final reverseStreaks = List>.from(data['reverseStreaks'] ?? []);
+        final habits = List<JsonMap>.from(data['microHabits'] ?? []);
+        final reverseStreaks = List<JsonMap>.from(data['reverseStreaks'] ?? []);
 
         return Scaffold(
           appBar: AppBar(
@@ -354,10 +359,10 @@ class _MainDashboardState extends State<MainDashboard> {
   }
 
   Widget _buildHomeTab(
-    DocumentReference> userDoc,
+    JsonDocRef userDoc,
     int points,
-    List> habits,
-    List> reverseStreaks,
+    List<JsonMap> habits,
+    List<JsonMap> reverseStreaks,
   ) {
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -386,7 +391,7 @@ class _MainDashboardState extends State<MainDashboard> {
               ),
               subtitle: Text('+${habits[i]['pts'] ?? 15} XP'),
               onChanged: (val) async {
-                final updated = List>.from(habits);
+                final updated = List<JsonMap>.from(habits);
                 final wasDone = updated[i]['done'] == true;
                 final pts = (updated[i]['pts'] ?? 15) as int;
                 updated[i]['done'] = val ?? false;
@@ -408,8 +413,8 @@ class _MainDashboardState extends State<MainDashboard> {
   }
 
   Widget _buildReverseStreakCard(
-    DocumentReference> userDoc,
-    List> list,
+    JsonDocRef userDoc,
+    List<JsonMap> list,
     int index,
   ) {
     final item = list[index];
@@ -431,7 +436,7 @@ class _MainDashboardState extends State<MainDashboard> {
         subtitle: Text('Clean for $label', style: const TextStyle(color: Color(0xFF10B981))),
         trailing: TextButton(
           onPressed: () async {
-            final updated = List>.from(list);
+            final updated = List<JsonMap>.from(list);
             updated[index]['cleanSince'] = DateTime.now().toIso8601String();
             await userDoc.update({'reverseStreaks': updated});
           },
@@ -442,7 +447,7 @@ class _MainDashboardState extends State<MainDashboard> {
   }
 
   Widget _buildLeaderboardTab(String currentUid) {
-    return StreamBuilder<QuerySnapshot>>(
+    return StreamBuilder<JsonQuerySnap>(
       stream: FirebaseFirestore.instance
           .collection('users')
           .where('isPublicOnLeaderboard', isEqualTo: true)
@@ -482,7 +487,7 @@ class _MainDashboardState extends State<MainDashboard> {
   }
 
   Widget _buildPrivacyTab(
-    DocumentReference> userDoc,
+    JsonDocRef userDoc,
     String name,
     bool isPublic,
     int points,
@@ -514,9 +519,9 @@ class _MainDashboardState extends State<MainDashboard> {
 
   void _showAddDialog(
     BuildContext context,
-    DocumentReference> userDoc,
-    List> habits,
-    List> reverseStreaks,
+    JsonDocRef userDoc,
+    List<JsonMap> habits,
+    List<JsonMap> reverseStreaks,
   ) {
     final controller = TextEditingController();
     bool isReverse = false;
@@ -551,11 +556,11 @@ class _MainDashboardState extends State<MainDashboard> {
                 final text = controller.text.trim();
                 if (text.isEmpty) return;
                 if (isReverse) {
-                  final updated = List>.from(reverseStreaks)
+                  final updated = List<JsonMap>.from(reverseStreaks)
                     ..add({'title': text, 'cleanSince': DateTime.now().toIso8601String()});
                   await userDoc.update({'reverseStreaks': updated});
                 } else {
-                  final updated = List>.from(habits)
+                  final updated = List<JsonMap>.from(habits)
                     ..add({'title': text, 'done': false, 'pts': 20});
                   await userDoc.update({'microHabits': updated});
                 }
