@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "836831779606",
+    "project_id": "habit-tracker-3f451",
+    "storage_bucket": "habit-tracker-3f451.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:836831779606:android:5aafaf42bf00d0f05c0e37",
+        "android_client_info": {
+          "package_name": "com.vibecheck.vibecheckapp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "836831779606-8q3r40iqhg3gsvnik2sn50bbvqktvfik.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAFdwLQ7Whi1z3E7e0Pq2UEev2S4RRSP-Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "836831779606-8q3r40iqhg3gsvnik2sn50bbvqktvfik.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
