@@ -23,14 +23,29 @@ jobs:
       - name: Generate Android project files
         run: flutter create . --platforms=android
 
+      - name: Enable core library desugaring
+        run: |
+          python3 -c '
+          path = "android/app/build.gradle.kts"
+          with open(path, "r") as f:
+              content = f.read()
+          content = content.replace(
+              "compileOptions {",
+              "compileOptions {\n        isCoreLibraryDesugaringEnabled = true"
+          )
+          content += "\ndependencies {\n    coreLibraryDesugaring(\"com.android.tools:desugar_jdk_libs:2.1.4\")\n}\n"
+          with open(path, "w") as f:
+              f.write(content)
+          '
+
       - name: Get dependencies
         run: flutter pub get
 
-      - name: Build APK
-        run: flutter build apk --release
+      - name: Build Debug APK
+        run: flutter build apk --debug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: app-release
-          path: build/app/outputs/flutter-apk/app-release.apk
+          name: app-debug
+          path: build/app/outputs/flutter-apk/app-debug.apk
