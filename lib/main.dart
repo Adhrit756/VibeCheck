@@ -6,8 +6,8 @@ import 'screens/dashboard/dashboard_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Uncomment once google-services.json & firebase_options.dart are configured:
-  // await Firebase.initializeApp();
+   Uncomment once google-services.json & firebase_options.dart are configured:
+   await Firebase.initializeApp();
   runApp(const VibeCheckApp());
 }
 
